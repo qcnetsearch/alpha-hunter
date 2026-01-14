@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha-Hunter V8 | The Singularity Pulse</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 赛博朋克/彭博终端风格 */
+        body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Courier New', Courier, monospace; }
+        .neon-green { text-shadow: 0 0 5px #45a29e; color: #66fcf1; }
+        .neon-red { text-shadow: 0 0 5px #8b0000; color: #ff4d4d; }
+        .panel { background-color: #1f2833; border: 1px solid #45a29e; box-shadow: 0 0 10px rgba(69, 162, 158, 0.1); }
+        .blink { animation: blinker 1.5s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+        .bar-bg { background-color: #0b0c10; height: 8px; width: 100%; }
+        .bar-fill { height: 100%; transition: width 0.5s ease; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- 1. 模拟后端数据生成器 (Simulated Python Backend) ---
+        const generateMockData = () => {
+            const phases = ["OPENING_CHAOS", "MIDDAY_LULL", "CLOSING_TRUTH"];
+            const structures = ["AIR_POCKET", "BRICK_WALL", "NORMAL"];
+            const identities = ["TOP_TIER_HOT_MONEY", "QUANT_ALGO", "RETAIL_FOMO"];
+            
+            const randomPhase = phases[Math.floor(Math.random() * phases.length)];
+            const randomStructure = structures[Math.floor(Math.random() * structures.length)];
+            const icebergScore = Math.random().toFixed(2);
+            
+            return {
+                stock_code: "300" + Math.floor(Math.random() * 900 + 100).toString(),
+                timestamp: new Date().toLocaleTimeString(),
+                defcon_level: Math.floor(Math.random() * 5) + 1, // 1-5
+                market_phase: randomPhase,
+                structure: {
+                    resistance_type: randomStructure,
+                },
+                order_flow: {
+                    iceberg_score: parseFloat(icebergScore),
+                    net_large_order: Math.floor(Math.random() * 20000000) - 5000000
+                },
+                smart_money_id: identities[Math.floor(Math.random() * identities.length)],
+                pricing: {
+                    current: (20 + Math.random() * 5).toFixed(2),
+                    vwap: (20 + Math.random() * 5).toFixed(2),
+                    atr_stop: (19 + Math.random() * 5).toFixed(2)
+                },
+                sector_rps: (Math.random() * 5).toFixed(1)
+            };
+        };
+
+        // --- 2. AI 决策逻辑模拟 (Simulated LLM Agent) ---
+        const runV8Logic = (data) => {
+            let verdict = "WAIT";
+            let color = "text-gray-400";
+            let logic = "Scanning for Singularity...";
+
+            // 宏观熔断
+            if (data.defcon_level === 1) return { verdict: "SYSTEM LOCKDOWN", color: "neon-red", logic: "MACRO ENVIRONMENT TOXIC. CASH IS KING." };
+
+            // 逻辑矩阵
+            if (data.market_phase === "OPENING_CHAOS") {
+                if (data.structure.resistance_type === "BRICK_WALL") {
+                    verdict = "AVOID / FADE";
+                    color = "neon-red";
+                    logic = "Morning volatility hitting overhead Brick Wall supply.";
+                } else if (data.smart_money_id === "TOP_TIER_HOT_MONEY" && data.order_flow.net_large_order > 10000000) {
+                    verdict = "MOMENTUM BUY";
+                    color = "neon-green";
+                    logic = "Chaos Phase breakout confirmed by Top Tier volume.";
+                }
+            } else if (data.market_phase === "MIDDAY_LULL") {
+                if (data.order_flow.iceberg_score > 0.8) {
+                    verdict = "ACCUMULATE (DIP)";
+                    color = "neon-green";
+                    logic = "Midday lull hides massive Iceberg Algo accumulation.";
+                } else {
+                    verdict = "WAIT";
+                    logic = "Volume low. Noise high. Preserving capital.";
+                }
+            } else if (data.market_phase === "CLOSING_TRUTH") {
+                if (data.structure.resistance_type === "AIR_POCKET" && data.smart_money_id !== "QUANT_ALGO") {
+                    verdict = "SNIPER BUY";
+                    color = "neon-green";
+                    logic = "Closing Truth + Air Pocket. Path of least resistance is UP.";
+                }
+            }
+
+            return { verdict, color, logic };
+        };
+
+        // --- 3. 前端组件 ---
+        const Dashboard = () => {
+            const [data, setData] = useState(null);
+            const [decision, setDecision] = useState(null);
+
+            // 每 3 秒刷新一次数据
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    const mock = generateMockData();
+                    setData(mock);
+                    setDecision(runV8Logic(mock));
+                }, 3000);
+                return () => clearInterval(interval);
+            }, []);
+
+            if (!data) return <div className="text-center mt-20">INITIALIZING V8 PROTOCOL...</div>;
+
+            return (
+                <div className="max-w-4xl mx-auto p-4">
+                    {/* Header: DEFCON & Time */}
+                    <div className="flex justify-between items-center mb-6 border-b border-gray-700 pb-2">
+                        <div>
+                            <h1 className="text-2xl font-bold neon-green">ALPHA-HUNTER V8</h1>
+                            <span className="text-xs text-gray-500">CODENAME: SINGULARITY PULSE</span>
+                        </div>
+                        <div className="text-right">
+                            <div className={`text-xl font-bold ${data.defcon_level === 1 ? 'neon-red blink' : 'text-emerald-500'}`}>
+                                DEFCON: {data.defcon_level}
+                            </div>
+                            <div className="text-sm">{data.timestamp} | {data.stock_code}</div>
+                        </div>
+                    </div>
+
+                    {/* Main Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        {/* Panel 1: Chrono-Phaser & Radar */}
+                        <div className="panel p-4 rounded">
+                            <h2 className="text-sm font-bold text-gray-400 mb-2 border-b border-gray-700">⏱️ CHRONO-PHASER</h2>
+                            <div className="mb-4 text-center">
+                                <span className={`text-xl font-bold ${data.market_phase === 'CLOSING_TRUTH' ? 'neon-green' : 'text-yellow-400'}`}>
+                                    [{data.market_phase}]
+                                </span>
+                            </div>
+
+                            <h2 className="text-sm font-bold text-gray-400 mb-2 border-b border-gray-700 mt-6">📡 RADAR DIAGNOSTICS</h2>
+                            
+                            {/* Resonance Bar */}
+                            <div className="mb-2">
+                                <div className="flex justify-between text-xs"><span>Sector Resonance (RPS)</span><span>{data.sector_rps}</span></div>
+                                <div className="bar-bg rounded"><div className="bar-fill bg-blue-500" style={{width: `${(data.sector_rps/5)*100}%`}}></div></div>
+                            </div>
+
+                            {/* Iceberg Bar */}
+                            <div className="mb-2">
+                                <div className="flex justify-between text-xs">
+                                    <span>Invisible Hand (Iceberg)</span>
+                                    <span className={data.order_flow.iceberg_score > 0.8 ? 'neon-red blink' : ''}>{(data.order_flow.iceberg_score * 100).toFixed(0)}%</span>
+                                </div>
+                                <div className="bar-bg rounded"><div className="bar-fill bg-purple-500" style={{width: `${data.order_flow.iceberg_score*100}%`}}></div></div>
+                            </div>
+
+                            {/* Structure Badge */}
+                            <div className="mt-4 flex justify-between items-center">
+                                <span className="text-xs">Structure:</span>
+                                <span className={`px-2 py-1 rounded text-xs font-bold ${data.structure.resistance_type === 'AIR_POCKET' ? 'bg-green-900 text-green-200' : data.structure.resistance_type === 'BRICK_WALL' ? 'bg-red-900 text-red-200' : 'bg-gray-700'}`}>
+                                    {data.structure.resistance_type}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Panel 2: Execution & Logic */}
+                        <div className="panel p-4 rounded flex flex-col justify-between">
+                            <div>
+                                <h2 className="text-sm font-bold text-gray-400 mb-2 border-b border-gray-700">🧠 STRATEGIC COMPUTATION</h2>
+                                <div className="text-xs font-mono mb-4 min-h-[60px]">
+                                    <p>> IDENTITY: <span className="text-yellow-300">{data.smart_money_id}</span></p>
+                                    <p className="mt-1 text-emerald-100">> LOGIC: {decision.logic}</p>
+                                </div>
+                            </div>
+
+                            <div className="mt-4">
+                                <h2 className="text-sm font-bold text-gray-400 mb-2 border-b border-gray-700">⚡ EXECUTION ORDER</h2>
+                                <div className={`text-center py-6 border-2 border-dashed ${decision.color === 'neon-red' ? 'border-red-500 bg-red-900/20' : decision.color === 'neon-green' ? 'border-emerald-500 bg-emerald-900/20' : 'border-gray-600'}`}>
+                                    <div className={`text-3xl font-black ${decision.color} tracking-widest`}>
+                                        {decision.verdict}
+                                    </div>
+                                    
+                                    {decision.verdict !== "WAIT" && decision.verdict !== "SYSTEM LOCKDOWN" && (
+                                        <div className="flex justify-around mt-4 text-sm font-mono">
+                                            <div>
+                                                <span className="text-gray-500 block">LIMIT</span>
+                                                <span className="text-white">{data.pricing.vwap}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-gray-500 block">STOP (ATR)</span>
+                                                <span className="text-red-400">{data.pricing.atr_stop}</span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="text-center mt-6 text-[10px] text-gray-600">
+                        V8.0.1 SINGULARITY PROTOCOL // CONNECTED TO LOCALHOST // LATENCY: 24ms
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
